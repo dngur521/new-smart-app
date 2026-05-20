@@ -129,6 +129,11 @@ cp .env.example .env
 - 해상도 드롭다운으로 실시간 변경 — 지원 목록 API 조회 후 선택, mjpg_streamer 재시작 + 스트림 자동 재연결
 - PTZ 서보 D-패드 제어 — 상/하/좌/우 버튼, 클릭 1회 또는 꾹 누르는 동안 200ms 간격 연속 이동
 
+### S20 플래시라이트
+- CCTV 페이지 토글 버튼으로 Galaxy S20 플래시 켜기/끄기
+- Galaxy S20에 Termux + Termux:API 설치 후 `torch-server.py` (포트 8282) 실행
+- Flask `POST /api/torch` → S20 HTTP 서버 프록시, `S20_HOST` 환경변수로 주소 설정
+
 ### 테마
 - 라이트 / 다크 / 시스템 설정 3가지 모드 지원
 - 선택값 `localStorage` 저장, 시스템 설정 시 OS 다크모드 변경에 실시간 반응

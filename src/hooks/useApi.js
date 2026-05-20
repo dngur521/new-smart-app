@@ -369,3 +369,11 @@ export const useServoPTZ = () => {
         retry: 0,
     });
 };
+
+export const useTorchControl = () => {
+    const { authApi } = useAuth();
+    return useMutation({
+        mutationFn: (action) => authApi.post('/torch', { action }),
+        retry: 0,
+    });
+};

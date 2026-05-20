@@ -9,23 +9,28 @@ import {
   MenuItem,
   Paper,
   Select,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import { useCctvConfig, useUpdateCctvConfig, useServoPTZ } from '../hooks/useApi';
+import FlashlightOnIcon from '@mui/icons-material/FlashlightOn';
+import FlashlightOffIcon from '@mui/icons-material/FlashlightOff';
+import { useCctvConfig, useUpdateCctvConfig, useServoPTZ, useTorchControl } from '../hooks/useApi';
 
 const CCTV_STREAM_URL = import.meta.env.VITE_CCTV_STREAM_URL || '/cctv-stream/';
 
 export default function CctvPage() {
   const imgRef = useRef(null);
   const [isRestarting, setIsRestarting] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
 
   const { data: cctvConfig } = useCctvConfig();
   const { mutate: updateConfig } = useUpdateCctvConfig();
   const { mutate: moveServo } = useServoPTZ();
+  const { mutate: controlTorch, isPending: isTorchPending } = useTorchControl();
   const ptzInterval = useRef(null);
 
   const startMove = useCallback((direction) => {
@@ -77,6 +82,30 @@ export default function CctvPage() {
   return (
     <Box>
       <Typography variant="h4" gutterBottom>CCTV 실시간 스트리밍</Typography>
+
+      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Tooltip title={torchOn ? '플래시 끄기' : '플래시 켜기'}>
+          <span>
+            <IconButton
+              onClick={() => {
+                const next = torchOn ? 'off' : 'on';
+                controlTorch(next, { onSuccess: () => setTorchOn(!torchOn) });
+              }}
+              disabled={isTorchPending}
+              sx={{
+                border: 1,
+                borderColor: torchOn ? 'warning.main' : 'divider',
+                color: torchOn ? 'warning.main' : 'text.secondary',
+              }}
+            >
+              {torchOn ? <FlashlightOnIcon /> : <FlashlightOffIcon />}
+            </IconButton>
+          </span>
+        </Tooltip>
+        <Typography variant="body2" color="text.secondary">
+          S20 플래시
+        </Typography>
+      </Box>
 
       {cctvConfig && (
         <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>

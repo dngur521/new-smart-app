@@ -17,6 +17,7 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 | 라즈베리파이 5 | 서버 호스팅 (백엔드 + 프론트 빌드 서빙), Nginx 리버스 프록시, CCTV·ttyd 프록시, DHT22 센서 데이터 수집 |
 | 아두이노 (USB 시리얼) | 에어컨 IR 신호 발신 + TENT6000 빛센서 + PTZ 서보모터 제어 — `/dev/arduino` (udev 심볼릭 링크 고정, `/etc/udev/rules.d/99-arduino.rules`, VID:2341/PID:0043) |
 | Logitech C270 (USB) | CCTV 웹캠 (`/dev/video0`, MJPG 최대 1280x960 30fps) |
+| Galaxy S20 (WiFi) | 플래시라이트 제어 — Termux + Termux:API 기반 HTTP 서버 (`torch-server.py`, 포트 8282), 고정 IP `192.168.0.13` |
 | Wemos D1 (ESP8266) + PMS7003 | WiFi 미세먼지 센서 모듈, 독립 HTTP 서버로 동작 |
 | MariaDB | 온습도 기록, 미세먼지 기록, 에어컨 제어 기록, 예약 기록, 사용자 저장 |
 | Redis | Refresh Token 저장 (7일 TTL, 사용 시마다 로테이션) |
@@ -79,6 +80,7 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 | 온습도·미세먼지 기록 | 5분 정각마다 DB 저장, dht-history 조회 후 타임스탬프 범위로 dust-history 순차 조회 후 5분 버킷으로 병합 표시, 날짜/시간으로 특정 기록으로 바로 이동 |
 | 에어컨 제어 기록 | 전송 명령어 및 아두이노 응답 이력, 날짜/시간으로 특정 기록으로 바로 이동 |
 | CCTV | Nginx로 프록시한 MJPEG 실시간 스트리밍, 해상도 드롭다운으로 실시간 변경 (mjpg_streamer 재시작 + 스트림 자동 재연결), PTZ 서보 D-패드 제어 (상/하/좌/우, 꾹 누르면 200ms 간격 연속 이동) |
+| S20 플래시라이트 | CCTV 페이지 토글 버튼으로 Galaxy S20 플래시 켜기/끄기, Termux:API `termux-torch` 명령 HTTP 래핑, Flask `POST /api/torch` → S20 `192.168.0.13:8282` 프록시 |
 | 시스템 모니터링 | CPU/RAM/Storage(NVMe)/Network 실시간 현황 (3초마다 갱신) |
 | 시스템 콘솔 | ttyd 기반 웹 터미널 |
 | 회원 관리 | 로그인, 회원가입, 비밀번호 변경, 회원 탈퇴 |
@@ -109,6 +111,7 @@ graph TB
         DUST["미세먼지 API — /arduino/dust-sensor / /arduino/dust-history"]
         CCTV_CFG["CCTV API — /system/cctv/config"]
         PTZ["PTZ API — /servo/move (서보 방향 제어)"]
+        TORCH["플래시 API — /torch (S20:8282 프록시)"]
         CHATBOT["AI 챗봇 — chatbot.py / Google Gemini 2.5 Flash"]
         DB[("MariaDB")]
         DHT["DHT22 (GPIO 26)"]
@@ -122,6 +125,10 @@ graph TB
 
     subgraph Wemos["Wemos D1 (ESP8266)"]
         PMS["PMS7003 미세먼지 센서 — HTTP /dust"]
+    end
+
+    subgraph S20["Galaxy S20 (WiFi, 192.168.0.13)"]
+        TORCH_SRV["torch-server.py (Termux:API, 포트 8282)"]
     end
 
     AC["에어컨"]
@@ -139,6 +146,7 @@ graph TB
     NX_API --> DUST
     NX_API --> CCTV_CFG
     NX_API --> PTZ
+    NX_API --> TORCH
     NX_CHAT --> CHATBOT
     NX_CCTV --> CAM
     NX_CON --> TTYD
@@ -155,6 +163,7 @@ graph TB
     DUST -- "5분 주기 HTTP 폴링" --> PMS
 
     PTZ -- "시리얼 제어" --> SERVO
+    TORCH -- "HTTP POST" --> TORCH_SRV
     IR -- "IR 신호" --> AC
 ```
 
