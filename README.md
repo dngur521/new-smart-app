@@ -57,6 +57,7 @@ cp .env.example .env
 | `VITE_CCTV_STREAM_URL`  | Nginx로 프록시된 MJPEG 스트림 경로     | `/cctv-stream/`         |
 | `VITE_WEATHER_API_KEY`  | OpenWeatherMap API 키 (홈 날씨 카드)   | —                       |
 | `VITE_WEATHER_CITY`     | 날씨 조회 도시명                       | `Seoul`                 |
+| `VITE_RTC_OFFER_URL`   | WebRTC 시그널링 엔드포인트             | `/rtc-offer`            |
 
 > `.env`는 `.gitignore`에 포함되어 있으므로 커밋되지 않는다.
 
@@ -128,6 +129,12 @@ cp .env.example .env
 - Nginx로 프록시한 MJPEG 실시간 스트리밍
 - 해상도 드롭다운으로 실시간 변경 — 지원 목록 API 조회 후 선택, mjpg_streamer 재시작 + 스트림 자동 재연결
 - PTZ 서보 D-패드 제어 — 상/하/좌/우 버튼, 클릭 1회 또는 꾹 누르는 동안 200ms 간격 연속 이동
+
+### C270 오디오 스트리밍
+- CCTV 페이지 토글 버튼으로 Logitech C270 마이크 오디오 실시간 수신
+- WebRTC 기반 — `RTCPeerConnection` offer 생성 → ICE gathering 완료 후 `POST /rtc-offer` 시그널링 → 백엔드(aiortc) answer → UDP 직접 연결
+- `e.streams[0] ?? new MediaStream([e.track])` 처리로 aiortc의 streamless track 호환
+- 연결 중 버튼에 로딩 인디케이터 표시, 연결 끊김 시 자동 상태 복귀
 
 ### S20 플래시라이트
 - CCTV 페이지 토글 버튼으로 Galaxy S20 플래시 켜기/끄기
