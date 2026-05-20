@@ -18,14 +18,21 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import FlashlightOnIcon from '@mui/icons-material/FlashlightOn';
 import FlashlightOffIcon from '@mui/icons-material/FlashlightOff';
+import VolumeUpIcon from '@mui/icons-material/VolumeUp';
+import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import { useCctvConfig, useUpdateCctvConfig, useServoPTZ, useTorchControl } from '../hooks/useApi';
 
 const CCTV_STREAM_URL = import.meta.env.VITE_CCTV_STREAM_URL || '/cctv-stream/';
+const RTC_OFFER_URL = import.meta.env.VITE_RTC_OFFER_URL || '/rtc-offer';
 
 export default function CctvPage() {
   const imgRef = useRef(null);
+  const audioRef = useRef(null);
+  const pcRef = useRef(null);
   const [isRestarting, setIsRestarting] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
+  const [audioOn, setAudioOn] = useState(false);
+  const [audioConnecting, setAudioConnecting] = useState(false);
 
   const { data: cctvConfig } = useCctvConfig();
   const { mutate: updateConfig } = useUpdateCctvConfig();
@@ -51,6 +58,78 @@ export default function CctvPage() {
       if (img) img.src = 'data:,';
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pcRef.current) pcRef.current.close();
+    };
+  }, []);
+
+  const stopAudio = () => {
+    if (pcRef.current) {
+      pcRef.current.close();
+      pcRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.srcObject = null;
+    }
+    setAudioOn(false);
+  };
+
+  const toggleAudio = async () => {
+    if (audioOn) {
+      stopAudio();
+      return;
+    }
+    setAudioConnecting(true);
+    try {
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+      });
+      pcRef.current = pc;
+
+      pc.ontrack = (e) => {
+        console.log('ontrack fired, streams:', e.streams.length, 'track:', e.track.kind);
+        const stream = e.streams[0] ?? new MediaStream([e.track]);
+        if (audioRef.current) {
+          audioRef.current.srcObject = stream;
+          audioRef.current.play().catch((err) => console.warn('play() blocked:', err));
+        }
+      };
+
+      pc.oniceconnectionstatechange = () => console.log('ICE:', pc.iceConnectionState);
+      pc.onconnectionstatechange = () => {
+        console.log('conn:', pc.connectionState);
+        if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+          stopAudio();
+        }
+      };
+
+      const offer = await pc.createOffer({ offerToReceiveAudio: true });
+      await pc.setLocalDescription(offer);
+
+      await new Promise((resolve) => {
+        if (pc.iceGatheringState === 'complete') { resolve(); return; }
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') resolve();
+        };
+      });
+
+      const res = await fetch(RTC_OFFER_URL, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type }),
+      });
+      const answer = await res.json();
+      await pc.setRemoteDescription(answer);
+      setAudioOn(true);
+    } catch {
+      stopAudio();
+    } finally {
+      setAudioConnecting(false);
+    }
+  };
 
   const forceReconnect = () => {
     const img = imgRef.current;
@@ -104,8 +183,9 @@ export default function CctvPage() {
           </Paper>
 
           {/* 하단 컨트롤 */}
+          <audio ref={audioRef} />
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
-            {/* 플래시 + 해상도 */}
+            {/* 좌측: 플래시 + 오디오 토글 */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Tooltip title={torchOn ? '플래시 끄기' : '플래시 켜기'}>
@@ -129,27 +209,47 @@ export default function CctvPage() {
                 <Typography variant="body2" color="text.secondary">S20 플래시</Typography>
               </Box>
 
-              {cctvConfig && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <FormControl size="small" sx={{ minWidth: 150 }}>
-                    <InputLabel>해상도</InputLabel>
-                    <Select
-                      value={cctvConfig.current.resolution}
-                      label="해상도"
-                      onChange={handleResolutionChange}
-                      disabled={isRestarting}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Tooltip title={audioOn ? '소리 끄기' : '소리 켜기'}>
+                  <span>
+                    <IconButton
+                      onClick={toggleAudio}
+                      disabled={audioConnecting}
+                      sx={{
+                        border: 1,
+                        borderColor: audioOn ? 'primary.main' : 'divider',
+                        color: audioOn ? 'primary.main' : 'text.secondary',
+                      }}
                     >
-                      {cctvConfig.supported.map(({ resolution }) => (
-                        <MenuItem key={resolution} value={resolution}>{resolution}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  {isRestarting && <CircularProgress size={16} />}
-                </Box>
-              )}
+                      {audioConnecting ? <CircularProgress size={20} /> : audioOn ? <VolumeUpIcon /> : <VolumeOffIcon />}
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Typography variant="body2" color="text.secondary">C270 오디오</Typography>
+              </Box>
             </Box>
 
-            {/* PTZ D-패드 */}
+            {/* 가운데: 해상도 */}
+            {cctvConfig && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <FormControl size="small" sx={{ minWidth: 150 }}>
+                  <InputLabel>해상도</InputLabel>
+                  <Select
+                    value={cctvConfig.current.resolution}
+                    label="해상도"
+                    onChange={handleResolutionChange}
+                    disabled={isRestarting}
+                  >
+                    {cctvConfig.supported.map(({ resolution }) => (
+                      <MenuItem key={resolution} value={resolution}>{resolution}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                {isRestarting && <CircularProgress size={16} />}
+              </Box>
+            )}
+
+            {/* 우측: PTZ D-패드 */}
             <Box sx={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 48px)',
