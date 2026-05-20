@@ -83,54 +83,6 @@ export default function CctvPage() {
     <Box>
       <Typography variant="h4" gutterBottom>CCTV 실시간 스트리밍</Typography>
 
-      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Tooltip title={torchOn ? '플래시 끄기' : '플래시 켜기'}>
-          <span>
-            <IconButton
-              onClick={() => {
-                const next = torchOn ? 'off' : 'on';
-                controlTorch(next, { onSuccess: () => setTorchOn(!torchOn) });
-              }}
-              disabled={isTorchPending}
-              sx={{
-                border: 1,
-                borderColor: torchOn ? 'warning.main' : 'divider',
-                color: torchOn ? 'warning.main' : 'text.secondary',
-              }}
-            >
-              {torchOn ? <FlashlightOnIcon /> : <FlashlightOffIcon />}
-            </IconButton>
-          </span>
-        </Tooltip>
-        <Typography variant="body2" color="text.secondary">
-          S20 플래시
-        </Typography>
-      </Box>
-
-      {cctvConfig && (
-        <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
-          <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>해상도</InputLabel>
-            <Select
-              value={cctvConfig.current.resolution}
-              label="해상도"
-              onChange={handleResolutionChange}
-              disabled={isRestarting}
-            >
-              {cctvConfig.supported.map(({ resolution }) => (
-                <MenuItem key={resolution} value={resolution}>{resolution}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          {isRestarting && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <CircularProgress size={16} />
-              <Typography variant="body2" color="text.secondary">스트림 재시작 중...</Typography>
-            </Box>
-          )}
-        </Box>
-      )}
-
       <Grid container justifyContent="center">
         <Grid item xs={12} md={10} lg={8}>
           <Paper sx={{ p: 1, overflow: 'hidden', position: 'relative' }}>
@@ -151,8 +103,53 @@ export default function CctvPage() {
             />
           </Paper>
 
-          {/* PTZ D-패드 */}
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+          {/* 하단 컨트롤 */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
+            {/* 플래시 + 해상도 */}
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Tooltip title={torchOn ? '플래시 끄기' : '플래시 켜기'}>
+                  <span>
+                    <IconButton
+                      onClick={() => {
+                        const next = torchOn ? 'off' : 'on';
+                        controlTorch(next, { onSuccess: () => setTorchOn(!torchOn) });
+                      }}
+                      disabled={isTorchPending}
+                      sx={{
+                        border: 1,
+                        borderColor: torchOn ? 'warning.main' : 'divider',
+                        color: torchOn ? 'warning.main' : 'text.secondary',
+                      }}
+                    >
+                      {torchOn ? <FlashlightOnIcon /> : <FlashlightOffIcon />}
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Typography variant="body2" color="text.secondary">S20 플래시</Typography>
+              </Box>
+
+              {cctvConfig && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <FormControl size="small" sx={{ minWidth: 150 }}>
+                    <InputLabel>해상도</InputLabel>
+                    <Select
+                      value={cctvConfig.current.resolution}
+                      label="해상도"
+                      onChange={handleResolutionChange}
+                      disabled={isRestarting}
+                    >
+                      {cctvConfig.supported.map(({ resolution }) => (
+                        <MenuItem key={resolution} value={resolution}>{resolution}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  {isRestarting && <CircularProgress size={16} />}
+                </Box>
+              )}
+            </Box>
+
+            {/* PTZ D-패드 */}
             <Box sx={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 48px)',
