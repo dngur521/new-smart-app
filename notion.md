@@ -15,10 +15,11 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 | 구성 요소 | 역할 |
 | --- | --- |
 | 라즈베리파이 5 | 서버 호스팅 (백엔드 + 프론트 빌드 서빙), Nginx 리버스 프록시, CCTV·ttyd 프록시, DHT22 센서 데이터 수집 |
-| 아두이노 (USB 시리얼) | 에어컨 IR 신호 발신 + TENT6000 빛센서 + PTZ 서보모터 제어 — `/dev/arduino` (udev 심볼릭 링크 고정, `/etc/udev/rules.d/99-arduino.rules`, VID:2341/PID:0043) |
-| Logitech C270 (USB) | CCTV 웹캠 (`/dev/video0`, MJPG 최대 1280x960 30fps) |
+| 아두이노 Uno (USB) | 에어컨 IR 신호 발신 + TENT6000 빛센서 — `/dev/arduino` (udev 심볼릭 링크 고정, `/etc/udev/rules.d/99-arduino.rules`, VID:2341/PID:0043) |
+| 아두이노 클론 CH340 (USB) | PTZ 서보모터 제어 (`Servo.ino`) — `/dev/ttyUSB0` (udev 룰 없음) |
+| Logitech C270 (USB) | CCTV 웹캠 (`/dev/cctv`, udev 고정, `/etc/udev/rules.d/99-webcam.rules`, VID:046d/PID:0825, MJPG 최대 1280x960 30fps) |
 | Galaxy S20 (WiFi) | 플래시라이트 제어 — Termux + Termux:API 기반 HTTP 서버 (`torch-server.py`, 포트 8282), 고정 IP `192.168.0.13` |
-| Wemos D1 (ESP8266) + PMS7003 | WiFi 미세먼지 센서 모듈, 독립 HTTP 서버로 동작 |
+| Wemos D1 (ESP8266) + PMS7003 | WiFi 미세먼지 센서 모듈, 독립 HTTP 서버로 동작 — 고정 IP `192.168.0.38` (`Sensor.ino` 내 `WiFi.config()`로 설정) |
 | MariaDB | 온습도 기록, 미세먼지 기록, 에어컨 제어 기록, 예약 기록, 사용자 저장 |
 | Redis | Refresh Token 저장 (7일 TTL, 사용 시마다 로테이션) |
 
@@ -31,6 +32,7 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 | `backend` | Flask API 서버 (`app.py`) | 5000 |
 | `chatbot` | AI 챗봇 서버 (`chatbot.py`, Google Gemini 2.5 Flash) | 5001 |
 | `cctv` | mjpg_streamer (Logitech C270, MJPG 1280x960 30fps) | 8080 |
+| `audio-rtc` | WebRTC 오디오 스트림 (`audio_webrtc.py`, C270 마이크, ALSA `plughw:2,0`, ffmpeg → PCM 48kHz → Opus 인코딩, ~50ms 딜레이) | 8083 |
 | `ttyd` | 웹 콘솔 (`--writable --base-path /console-ws`) | 7681 |
 
 ---
@@ -47,6 +49,7 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 - bcrypt / PyJWT — 비밀번호 해싱 및 JWT 인증
 - APScheduler — 에어컨 예약 실행 (매분 cron 트리거)
 - google-genai (Gemini 2.5 Flash) — 자연어 에어컨 제어·조회 AI 챗봇
+- aiortc / aiohttp / av — WebRTC 오디오 스트리밍 (`audio_webrtc.py`, C270 마이크)
 - systemd + pm2로 운영
 
 **프론트엔드**
@@ -60,9 +63,9 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 
 **아두이노**
 
-- IRremote 라이브러리
-- LG IR 프로토콜 (`irsend.sendLG`)
-- 시리얼 통신으로 라즈베리파이와 연결
+- `Arduino/IR/` (Uno 정품, `/dev/arduino`): IRremote 라이브러리, LG IR 프로토콜 (`irsend.sendLG`), TENT6000 빛센서 (A0)
+- `Arduino/Servo/Servo.ino` (CH340 클론, `/dev/ttyUSB0`): 연속 회전형 서보 2축, 시리얼 명령 `MOVE left/right/up/down`
+- `Arduino/Sensor/Sensor.ino` (Wemos D1, ESP8266): PMS7003 미세먼지, WiFi HTTP 서버 `/dust`
 
 ---
 
@@ -119,10 +122,13 @@ graph TB
         DHT["DHT22 (GPIO 26)"]
     end
 
-    subgraph Arduino["Arduino (USB)"]
+    subgraph ArduinoIR["Arduino Uno (/dev/arduino)"]
         IR["IR 송신 — LG IR Protocol"]
         LIGHT["TENT6000 빛센서 (에어컨 표시등)"]
-        SERVO["서보모터 (PTZ — 연속 회전형)"]
+    end
+
+    subgraph ArduinoServo["Arduino CH340 (/dev/ttyUSB0)"]
+        SERVO["서보모터 Pan/Tilt — 연속 회전형"]
     end
 
     subgraph Wemos["Wemos D1 (ESP8266)"]
@@ -165,15 +171,17 @@ graph TB
     DHT -- "5분 주기 수집" --> DB
     DUST -- "5분 주기 HTTP 폴링" --> PMS
 
-    PTZ -- "시리얼 제어" --> SERVO
+    PTZ -- "Serial: MOVE dir (/dev/ttyUSB0)" --> SERVO
     TORCH -- "HTTP POST" --> TORCH_SRV
-    RTC -- "WebRTC UDP" --> UI
+    RTC -- "WebRTC UDP (Opus)" --> UI
     IR -- "IR 신호" --> AC
 ```
 
 ---
 
 # 아두이노 시리얼 포트 설정
+
+## IR Arduino (Uno 정품)
 
 udev 룰로 `/dev/arduino` 심볼릭 링크를 고정해 USB 재연결·업로드 후 포트 번호가 바뀌는 문제를 해결.
 
@@ -186,9 +194,19 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0043", SYMLINK+="a
 
 `app.py`의 `SERIAL_PORT`는 `/dev/arduino`로 고정.
 
+## Servo Arduino (CH340 클론)
+
+CH340 클론은 udev 룰 없이 `/dev/ttyUSB0`으로 연결된다. USB 포트 변경 시 번호가 달라질 수 있음.
+
+`app.py`의 `SERVO_PORT`는 `/dev/ttyUSB0`으로 고정.
+
+> **업로드 시 주의**: 두 Arduino 모두 업로드 전 `pm2 stop backend` 필수 (포트 점유 충돌).
+
 ---
 
 # 아두이노 명령어 코드 체계
+
+## IR Arduino — 에어컨 제어
 
 라즈베리파이 → 아두이노 시리얼 통신 프로토콜: `SEND <index>,<repeats>`
 
@@ -215,6 +233,22 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0043", SYMLINK+="a
 | dry | mid | 68 |
 | dry | high | 81 |
 | dry | auto | 94 |
+
+## Servo Arduino — PTZ 서보 제어
+
+라즈베리파이 → 서보 아두이노 시리얼 통신 프로토콜: `MOVE <direction>`
+
+| 명령 | 동작 |
+| --- | --- |
+| `MOVE left` | Pan 좌회전 (핀 9) |
+| `MOVE right` | Pan 우회전 (핀 9) |
+| `MOVE up` | Tilt 위 (핀 10) |
+| `MOVE down` | Tilt 아래 (핀 10) |
+
+- 연속 회전형 서보 — 1회 명령 = 20ms 구동 후 중립(90°) 복귀 (`step()`)
+- up/down은 하드웨어 배선 반전으로 백엔드에서 방향 swap (`up` 수신 → `down` 전송, 반대도 동일)
+- 응답 없음 (write only)
+- 프론트에서 버튼 꾹 누르는 동안 200ms 간격으로 연속 전송
 
 ---
 
