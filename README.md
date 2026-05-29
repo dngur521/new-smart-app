@@ -141,6 +141,10 @@ cp .env.example .env
 - Galaxy S20에 Termux + Termux:API 설치 후 `torch-server.py` (포트 8282) 실행
 - Flask `POST /api/torch` → S20 HTTP 서버 프록시, `S20_HOST` 환경변수로 주소 설정
 
+### 시스템 모니터링
+- CPU 사용률·온도, RAM, NVMe 용량·온도·Read/Write, eth0 네트워크 속도 실시간 현황 (3초 폴링)
+- **예약 재부팅**: 활성화 체크박스 + 시/분 입력으로 매일 지정 시각에 라즈베리파이 자동 재부팅 예약 (`GET/POST /api/system/reboot-schedule`)
+
 ### 테마
 - 라이트 / 다크 / 시스템 설정 3가지 모드 지원
 - 선택값 `localStorage` 저장, 시스템 설정 시 OS 다크모드 변경에 실시간 반응

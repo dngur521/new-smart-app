@@ -86,6 +86,7 @@ CCTV 스트리밍, AI 챗봇을 웹에서 통합 관리한다.
 | C270 오디오 스트리밍 | CCTV 페이지 토글 버튼으로 WebRTC 오디오 수신 — RTCPeerConnection으로 offer 생성 → ICE gathering 완료 후 `/rtc-offer` POST → aiortc answer → UDP 직접 연결, 브라우저 `<audio>` srcObject로 재생 |
 | S20 플래시라이트 | CCTV 페이지 토글 버튼으로 Galaxy S20 플래시 켜기/끄기, Termux:API `termux-torch` 명령 HTTP 래핑, Flask `POST /api/torch` → S20 `192.168.0.13:8282` 프록시 |
 | 시스템 모니터링 | CPU/RAM/Storage(NVMe)/Network 실시간 현황 (3초마다 갱신) |
+| 예약 재부팅 | 시스템 모니터링 페이지 내 섹션 — 매일 지정 시각(`hour:minute`)에 라즈베리파이 자동 재부팅, APScheduler cron, `reboot_schedule.json`에 영속 저장 (서버 재시작 시 복원) |
 | 시스템 콘솔 | ttyd 기반 웹 터미널 |
 | 회원 관리 | 로그인, 회원가입, 비밀번호 변경, 회원 탈퇴 |
 | 다크모드 | 라이트/다크/시스템 설정 3가지 모드, localStorage에 저장 |

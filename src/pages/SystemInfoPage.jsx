@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Card,
@@ -9,9 +9,14 @@ import {
   Alert,
   Stack,
   LinearProgress,
-  Divider
+  Divider,
+  Checkbox,
+  FormControlLabel,
+  TextField,
+  Button,
+  Snackbar,
 } from '@mui/material';
-import { useSystemStats } from '../hooks/useApi';
+import { useSystemStats, useRebootSchedule, useRebootScheduleMutation } from '../hooks/useApi';
 
 function LabeledLinearProgress({ label, value, total, unit, percent }) {
   return (
@@ -42,6 +47,82 @@ function InfoRow({ label, value, unit }) {
       <Typography variant="body2" color="text.secondary">{label}</Typography>
       <Typography variant="body1" fontWeight="bold">{value} {unit}</Typography>
     </Stack>
+  );
+}
+
+function RebootScheduleSection() {
+  const { data, isLoading } = useRebootSchedule();
+  const mutation = useRebootScheduleMutation();
+  const [enabled, setEnabled] = useState(false);
+  const [hour, setHour] = useState(4);
+  const [minute, setMinute] = useState(0);
+  const [snackOpen, setSnackOpen] = useState(false);
+
+  useEffect(() => {
+    if (data) {
+      setEnabled(data.enabled);
+      setHour(data.hour);
+      setMinute(data.minute);
+    }
+  }, [data]);
+
+  const handleSave = () => {
+    mutation.mutate({ enabled, hour, minute }, {
+      onSuccess: () => setSnackOpen(true),
+    });
+  };
+
+  if (isLoading) return <CircularProgress size={20} />;
+
+  return (
+    <>
+      <Typography variant="h6" gutterBottom>예약 재부팅</Typography>
+      <Stack direction="row" alignItems="center" spacing={2} flexWrap="wrap">
+        <FormControlLabel
+          control={<Checkbox checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />}
+          label="활성화"
+        />
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <Typography variant="body2" color={enabled ? 'text.primary' : 'text.disabled'}>매일</Typography>
+          <TextField
+            type="number"
+            label="시"
+            value={hour}
+            onChange={(e) => setHour(Math.min(23, Math.max(0, Number(e.target.value))))}
+            inputProps={{ min: 0, max: 23 }}
+            size="small"
+            disabled={!enabled}
+            sx={{ width: 70 }}
+          />
+          <Typography variant="body2" color={enabled ? 'text.primary' : 'text.disabled'}>:</Typography>
+          <TextField
+            type="number"
+            label="분"
+            value={minute}
+            onChange={(e) => setMinute(Math.min(59, Math.max(0, Number(e.target.value))))}
+            inputProps={{ min: 0, max: 59, step: 5 }}
+            size="small"
+            disabled={!enabled}
+            sx={{ width: 70 }}
+          />
+        </Stack>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={handleSave}
+          disabled={mutation.isPending}
+        >
+          저장
+        </Button>
+      </Stack>
+      <Snackbar
+        open={snackOpen}
+        autoHideDuration={2500}
+        onClose={() => setSnackOpen(false)}
+        message="저장되었습니다"
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      />
+    </>
   );
 }
 
@@ -94,6 +175,11 @@ export default function SystemInfoPage() {
                     <InfoRow label="Upload" value={data.net_upload_mb} unit="MB/s" />
                   </Grid>
                 </Grid>
+
+                <Divider sx={{ my: 3 }} />
+
+                {/* 예약 재부팅 */}
+                <RebootScheduleSection />
               </CardContent>
             </Card>
           )}

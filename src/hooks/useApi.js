@@ -377,3 +377,28 @@ export const useTorchControl = () => {
         retry: 0,
     });
 };
+
+export const useRebootSchedule = () => {
+    const { authApi, isAuthenticated } = useAuth();
+    return useQuery({
+        queryKey: ['rebootSchedule'],
+        queryFn: async () => {
+            const res = await authApi.get('/system/reboot-schedule');
+            return res.data.data;
+        },
+        enabled: isAuthenticated,
+        staleTime: Infinity,
+    });
+};
+
+export const useRebootScheduleMutation = () => {
+    const { authApi } = useAuth();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (payload) => authApi.post('/system/reboot-schedule', payload),
+        onSuccess: (_, payload) => {
+            queryClient.setQueryData(['rebootSchedule'], payload);
+        },
+        retry: 0,
+    });
+};
