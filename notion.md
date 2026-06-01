@@ -268,6 +268,55 @@ CH340 클론은 udev 룰 없이 `/dev/ttyUSB0`으로 연결된다. USB 포트 �
 
 ---
 
+# 작업 기록
+
+- [프론트 + 백엔드] 에어컨 예약 — 동일 시간 중복 등록 방지
+    - **문제**: 같은 시간에 예약을 두 번 등록해도 아무 오류 없이 둘 다 저장됨
+    - **원인**: POST /api/schedule/aircon에 중복 체크 로직이 없었고, chatbot.py도 DB에 직접 INSERT하는 구조라 REST API 검증을 우회함
+    - **해결**:
+        - app.py INSERT 전 동일 scheduled_at + status='pending' 행 존재 여부 조회 추가
+        - chatbot.py tool_create_aircon_schedule()에도 동일 중복 체크 추가
+        - 중복 시 HTTP 409 + "이미 예약된 시간입니다." 반환
+        - 프론트 AirconSchedulePage.jsx onError에서 e.response?.data?.message로 백엔드 메시지 직접 표시
+
+- [프론트 + 백엔드] 에어컨 예약 — 과거 시간 등록 방지
+    - **문제**: 이미 지난 시간으로 예약 등록 시 즉시 에어컨이 작동됨 (다음 1분 체크에서 바로 실행)
+    - **원인**: scheduled_at 유효성 검증에 과거 시각 체크가 없었음
+    - **해결**:
+        - app.py에 scheduled_at <= datetime.now() 조건 추가
+        - chatbot.py에도 동일 조건 추가
+        - 위반 시 HTTP 400 + "예약 시간은 현재 시각 이후여야 합니다." 반환
+        - 프론트 onError에서 동일하게 백엔드 메시지 표시 (409 처리와 통합)
+
+- [백엔드] 에어컨 스케줄 실행 시 history 이중 기록
+    - **문제**: 에어컨 예약 실행 시 이력 테이블에 같은 명령이 2건씩 기록됨
+    - **원인**: send_command_to_arduino()가 이미 history에 INSERT하는데, _execute_aircon_schedule()에서 _record_history()를 별도로 또 호출
+    - **해결**:
+        - _execute_aircon_schedule()에서 _record_history() 중복 호출 제거
+        - 미사용 _record_history() 함수 삭제 후 DB 헬퍼 리팩토링 시 재추가
+
+- [백엔드] torch 엔드포인트 — JSON 없이 요청 시 500 오류
+    - **문제**: POST /api/torch에 Content-Type 없이 요청하면 500 Internal Server Error 발생
+    - **원인**: request.json이 None일 때 .get() 호출 → AttributeError
+    - **해결**:
+        - request.get_json(silent=True) or {} 로 교체 (다른 엔드포인트와 동일하게 통일)
+
+- [백엔드] 미사용 인증 없는 엔드포인트 제거
+    - **문제**: POST /api/sensor/dust가 인증 없이 외부에서 미세먼지 데이터를 임의로 DB에 삽입 가능한 상태
+    - **원인**: ESP8266이 직접 POST하던 구조의 잔재 — 현재는 라즈베리파이가 폴링하는 방식으로 변경됐음에도 엔드포인트가 남아있었음
+    - **해결**:
+        - 엔드포인트 삭제
+
+- [백엔드] DB 헬퍼 함수 추출 및 전체 코드 리팩토링
+    - **문제**: 모든 엔드포인트에 conn/cursor 생성 → execute → close 보일러플레이트가 반복되어 코드 가독성 저하
+    - **원인**: DB 접근 패턴을 추상화하는 공통 헬퍼가 없었음
+    - **해결**:
+        - _db_fetchone, _db_fetchall, _db_insert, _db_execute, _record_history 5개 헬퍼 추가
+        - 전체 엔드포인트 및 백그라운드 태스크를 헬퍼 기반으로 교체 (약 330줄 감소)
+        - API 동작 및 응답 형식 변경 없음 — 프론트 수정 불필요
+
+---
+
 # 향후 검토 사항
 
 - **HTTPS 배포 시:** 쿠키에 `Secure` 속성 추가 권장
