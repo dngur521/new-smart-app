@@ -106,7 +106,13 @@ export default function AirconSchedulePage() {
     };
     createSchedule(payload, {
       onSuccess: () => showSnackbar('예약이 등록되었습니다.'),
-      onError: (e) => showSnackbar(`오류: ${e.message}`, 'error'),
+      onError: (e) => {
+        if (e.response?.status === 409) {
+          showSnackbar(e.response.data?.message || '이미 예약된 시간입니다.', 'error');
+        } else {
+          showSnackbar(`오류: ${e.message}`, 'error');
+        }
+      },
     });
   };
 
