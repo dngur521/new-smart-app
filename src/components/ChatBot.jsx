@@ -32,14 +32,15 @@ export default function ChatBot() {
     const trimmed = input.trim();
     if (!trimmed || isPending) return;
 
-    const history = messages.slice(-20);
     setMessages(prev => [...prev, { role: 'user', content: trimmed }]);
     setInput('');
 
+    const sessionId = localStorage.getItem('chat_session_id');
     sendChat(
-      { message: trimmed, history },
+      { message: trimmed, history: [], session_id: sessionId ?? undefined },
       {
         onSuccess: (data) => {
+          if (data.session_id) localStorage.setItem('chat_session_id', data.session_id);
           setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
         },
         onError: () => {
