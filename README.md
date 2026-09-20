@@ -113,7 +113,10 @@ cp .env.example .env
 
 ### AI 챗봇
 - 우하단 고정 FAB 클릭 시 채팅 패널 표시 (로그인 시에만 노출)
-- 자연어로 에어컨 제어·온도 조회 등 가능 (백엔드: Google Gemini 2.5 Flash, Python-first fast path로 LLM 미호출 최소화)
+- Gemini가 의도를 분석해 액션 JSON을 반환 → 백엔드가 순서대로 실행 → 결과를 다시 Gemini가 자연어로 합성 (2-pass 구조)
+- 지원 액션 11종: 에어컨 제어·예약·이력 조회, 플래시라이트, 서보 카메라, 온습도·미세먼지 시점/기간 조회, CCTV 비전 분석
+- 복합 명령 지원 ("에어컨 끄고 2시간 뒤에 다시 켜줘" → 즉시 끄기 + 예약 동시 처리)
+- 기본 모델: gemini-flash-latest / 429 초과 시 gemini-2.5-flash-lite 자동 폴백
 - 서버사이드 세션 관리: `session_id`를 localStorage에 저장해 매 요청에 포함 — Redis 기반 최근 20턴 보존, 30분 TTL 자동 만료 후 재발급
 - 응답 대기 중 로딩 인디케이터
 
