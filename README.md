@@ -114,7 +114,8 @@ cp .env.example .env
 ### AI 챗봇
 - 우하단 고정 FAB 클릭 시 채팅 패널 표시 (로그인 시에만 노출)
 - 자연어로 에어컨 제어·온도 조회 등 가능 (백엔드: Google Gemini 2.5 Flash, Python-first fast path로 LLM 미호출 최소화)
-- 대화 히스토리 최근 10턴 누적해 문맥 유지, 응답 대기 중 로딩 인디케이터
+- 서버사이드 세션 관리: `session_id`를 localStorage에 저장해 매 요청에 포함 — Redis 기반 최근 20턴 보존, 30분 TTL 자동 만료 후 재발급
+- 응답 대기 중 로딩 인디케이터
 
 ### 실시간 온습도·미세먼지
 - DHT22 센서 5초 폴링 (온도·습도)
