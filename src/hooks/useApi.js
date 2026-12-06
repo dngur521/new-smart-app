@@ -315,19 +315,15 @@ export const useAirconStatus = () => {
     return useQuery({
         queryKey: ['airconStatus'],
         queryFn: async () => {
-            const results = [];
-            for (let i = 0; i < 5; i++) {
-                const res = await authApi.get('/arduino/aircon-status');
-                if (res.data.status !== 'success') throw new Error(res.data.message || 'Failed');
-                results.push(res.data);
-                if (i < 4) await new Promise(r => setTimeout(r, 500));
-            }
-            // 5회 중 1회라도 light_value >= threshold면 켜진 것으로 판단
-            const isOn = results.some(r => r.light_value >= r.threshold);
-            return { ...results[results.length - 1], is_on: isOn };
+            const res = await authApi.get('/arduino/aircon-status');
+            if (res.data.status !== 'success') throw new Error(res.data.message || 'Failed');
+            // 백엔드가 0.5초마다 읽은 최근 5개 값 중 1개라도 threshold 이상이면 켜진 것으로 판단
+            const values = res.data.recent_values ?? [res.data.light_value];
+            const isOn = values.some(v => v >= res.data.threshold);
+            return { ...res.data, is_on: isOn };
         },
         enabled: isAuthenticated,
-        refetchInterval: 2500,
+        refetchInterval: 1000,
         retry: 0,
     });
 };
