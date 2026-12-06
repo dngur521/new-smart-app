@@ -24,6 +24,7 @@ import { useCctvConfig, useUpdateCctvConfig, useServoPTZ, useTorchControl } from
 
 const CCTV_STREAM_URL = import.meta.env.VITE_CCTV_STREAM_URL || '/cctv-stream/';
 const RTC_OFFER_URL = import.meta.env.VITE_RTC_OFFER_URL || '/rtc-offer';
+const ICE_GATHER_TIMEOUT_MS = 1000;
 
 export default function CctvPage() {
   const imgRef = useRef(null);
@@ -108,10 +109,13 @@ export default function CctvPage() {
       const offer = await pc.createOffer({ offerToReceiveAudio: true });
       await pc.setLocalDescription(offer);
 
+      // 서버(aiortc)는 trickle ICE를 받지 않아 후보를 모아서 보내야 한다.
+      // 다만 응답 없는 인터페이스(Tailscale 등)의 STUN을 끝까지 기다리면 수십 초가 걸리므로 최대 ICE_GATHER_TIMEOUT_MS만 기다린다.
       await new Promise((resolve) => {
         if (pc.iceGatheringState === 'complete') { resolve(); return; }
+        const timer = setTimeout(resolve, ICE_GATHER_TIMEOUT_MS);
         pc.onicegatheringstatechange = () => {
-          if (pc.iceGatheringState === 'complete') resolve();
+          if (pc.iceGatheringState === 'complete') { clearTimeout(timer); resolve(); }
         };
       });
 
