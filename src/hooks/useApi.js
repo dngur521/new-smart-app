@@ -168,11 +168,15 @@ export const useDeleteUser = () => {
 export const useWeather = () => {
     const apiKey = import.meta.env.VITE_WEATHER_API_KEY;
     const city = import.meta.env.VITE_WEATHER_CITY || 'Seoul';
+    const lat = import.meta.env.VITE_WEATHER_LAT;
+    const lon = import.meta.env.VITE_WEATHER_LON;
+    // 좌표가 있으면 좌표로 조회 (OpenWeatherMap은 '조치원' 같은 읍 단위 이름 검색을 지원하지 않음)
+    const location = lat && lon ? { lat, lon } : { q: city };
     return useQuery({
-        queryKey: ['weather', city],
+        queryKey: ['weather', location],
         queryFn: async () => {
             const res = await axios.get('https://api.openweathermap.org/data/2.5/weather', {
-                params: { q: city, appid: apiKey, units: 'metric', lang: 'kr' },
+                params: { ...location, appid: apiKey, units: 'metric', lang: 'kr' },
             });
             return res.data;
         },

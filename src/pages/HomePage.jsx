@@ -101,7 +101,7 @@ export default function HomePage() {
                           {Math.round(weather.main.temp)}°C
                         </Typography>
                         <Typography variant="body2" sx={{ mt: 0.3 }}>
-                          {weather.weather[0].description} · {weather.name}
+                          {weather.weather[0].description} · {import.meta.env.VITE_WEATHER_LABEL || weather.name}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
                           체감 {Math.round(weather.main.feels_like)}°C · 습도 {weather.main.humidity}% · 풍속 {weather.wind.speed}m/s
