@@ -21,8 +21,19 @@ import { useSystemStats, useRebootSchedule, useRebootScheduleMutation } from '..
 function LabeledLinearProgress({ label, value, total, unit, percent }) {
   return (
     <Box sx={{ mb: 2 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-        <Typography variant="body2" color="text.secondary" sx={{ minWidth: '80px' }}>
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{
+          justifyContent: "space-between",
+          alignItems: "center"
+        }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            minWidth: '80px'
+          }}>
           {label}
         </Typography>
         <LinearProgress
@@ -34,7 +45,12 @@ function LabeledLinearProgress({ label, value, total, unit, percent }) {
           {total ? `${value} / ${total} ${unit}` : `${value} ${unit}`}
         </Typography>
       </Stack>
-      <Typography variant="caption" color="text.secondary" sx={{ pl: '80px' }}>
+      <Typography
+        variant="caption"
+        sx={{
+          color: "text.secondary",
+          pl: '80px'
+        }}>
         ({percent.toFixed(1)}%)
       </Typography>
     </Box>
@@ -43,9 +59,19 @@ function LabeledLinearProgress({ label, value, total, unit, percent }) {
 
 function InfoRow({ label, value, unit }) {
   return (
-    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-      <Typography variant="body2" color="text.secondary">{label}</Typography>
-      <Typography variant="body1" fontWeight="bold">{value} {unit}</Typography>
+    <Stack
+      direction="row"
+      sx={{
+        justifyContent: "space-between",
+        alignItems: "center",
+        mb: 1
+      }}>
+      <Typography variant="body2" sx={{
+        color: "text.secondary"
+      }}>{label}</Typography>
+      <Typography variant="body1" sx={{
+        fontWeight: "bold"
+      }}>{value} {unit}</Typography>
     </Stack>
   );
 }
@@ -77,22 +103,32 @@ function RebootScheduleSection() {
   return (
     <>
       <Typography variant="h6" gutterBottom>예약 재부팅</Typography>
-      <Stack direction="row" alignItems="center" spacing={2} flexWrap="wrap">
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{
+          alignItems: "center",
+          flexWrap: "wrap"
+        }}>
         <FormControlLabel
           control={<Checkbox checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />}
           label="활성화"
         />
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{
+          alignItems: "center"
+        }}>
           <Typography variant="body2" color={enabled ? 'text.primary' : 'text.disabled'}>매일</Typography>
           <TextField
             type="number"
             label="시"
             value={hour}
             onChange={(e) => setHour(Math.min(23, Math.max(0, Number(e.target.value))))}
-            inputProps={{ min: 0, max: 23 }}
             size="small"
             disabled={!enabled}
             sx={{ width: 70 }}
+            slotProps={{
+              htmlInput: { min: 0, max: 23 }
+            }}
           />
           <Typography variant="body2" color={enabled ? 'text.primary' : 'text.disabled'}>:</Typography>
           <TextField
@@ -100,10 +136,12 @@ function RebootScheduleSection() {
             label="분"
             value={minute}
             onChange={(e) => setMinute(Math.min(59, Math.max(0, Number(e.target.value))))}
-            inputProps={{ min: 0, max: 59, step: 5 }}
             size="small"
             disabled={!enabled}
             sx={{ width: 70 }}
+            slotProps={{
+              htmlInput: { min: 0, max: 59, step: 5 }
+            }}
           />
         </Stack>
         <Button
@@ -131,13 +169,26 @@ export default function SystemInfoPage() {
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2
+        }}>
         <Typography variant="h4">시스템 모니터링 (Pi 5)</Typography>
         {isFetching && !isLoading && <CircularProgress size={24} />}
       </Stack>
 
-      <Grid container justifyContent="center">
-        <Grid item xs={12} md={10} lg={8}>
+      <Grid container sx={{
+        justifyContent: "center"
+      }}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 10,
+            lg: 8
+          }}>
           {isLoading && (
             <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}>
               <CircularProgress size={60} />
@@ -162,14 +213,22 @@ export default function SystemInfoPage() {
 
                 {/* Storage & Network */}
                 <Grid container spacing={3}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid
+                    size={{
+                      xs: 12,
+                      sm: 6
+                    }}>
                     <Typography variant="h6" gutterBottom>Storage (nvme)</Typography>
                     <LabeledLinearProgress label="사용량" value={data.disk_used_gb} total={data.disk_total_gb} unit="GB" percent={data.disk_percent} />
                     <InfoRow label="온도" value={data.ssd_temp} unit="" />
                     <InfoRow label="Disk Read" value={data.disk_read_mb} unit="MB/s" />
                     <InfoRow label="Disk Write" value={data.disk_write_mb} unit="MB/s" />
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid
+                    size={{
+                      xs: 12,
+                      sm: 6
+                    }}>
                     <Typography variant="h6" gutterBottom>Network (eth0)</Typography>
                     <InfoRow label="Download" value={data.net_download_mb} unit="MB/s" />
                     <InfoRow label="Upload" value={data.net_upload_mb} unit="MB/s" />

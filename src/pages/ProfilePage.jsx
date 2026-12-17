@@ -80,10 +80,17 @@ export default function ProfilePage() {
             </Typography>
             <Stack spacing={1} sx={{ ml: 3 }}>
               <Typography variant="body1">
-                사용자 ID: <Typography component="span" fontWeight="bold">{user?.id}</Typography>
+                사용자 ID: <Typography component="span" sx={{
+                fontWeight: "bold"
+              }}>{user?.id}</Typography>
               </Typography>
               <Typography variant="body1">
-                사용자 이름: <Typography component="span" fontWeight="bold" color="primary.main">{user?.username}</Typography>
+                사용자 이름: <Typography
+                component="span"
+                sx={{
+                  fontWeight: "bold",
+                  color: "primary.main"
+                }}>{user?.username}</Typography>
               </Typography>
             </Stack>
           </CardContent>
@@ -125,7 +132,9 @@ export default function ProfilePage() {
               <DeleteForeverIcon sx={{ verticalAlign: 'middle', mr: 1 }} />
               회원 탈퇴
             </Typography>
-            <Typography variant="body2" color="text.secondary" gutterBottom>
+            <Typography variant="body2" gutterBottom sx={{
+              color: "text.secondary"
+            }}>
               계정을 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다.
             </Typography>
             <Button

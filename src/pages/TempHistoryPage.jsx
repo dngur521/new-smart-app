@@ -74,7 +74,11 @@ export default function TempHistoryPage() {
 
       {/* 오늘 추이 차트 */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} md={6}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 6
+          }}>
           <Card>
             <CardHeader title={`온도·습도 추이 (${dayjs().format('MM/DD')})`} sx={{ pb: 0 }} />
             <CardContent sx={{ pt: 0 }}>
@@ -90,17 +94,23 @@ export default function TempHistoryPage() {
                     { data: chartData.map(r => r.humidity), label: '습도 (%)', color: '#29b6f6', showMark: false },
                   ]}
                   height={200}
-                  margin={{ left: 45, right: 20, top: 10, bottom: 30 }}
+                  margin={{ left: 0, right: 20, top: 10, bottom: 0 }}
                 />
               ) : (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">오늘 데이터가 없습니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>오늘 데이터가 없습니다.</Typography>
                 </Box>
               )}
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 6
+          }}>
           <Card>
             <CardHeader title={`미세먼지 추이 (${dayjs().format('MM/DD')})`} sx={{ pb: 0 }} />
             <CardContent sx={{ pt: 0 }}>
@@ -117,11 +127,13 @@ export default function TempHistoryPage() {
                     { data: dustChartData.map(r => r.pm10), label: 'PM10', color: '#f44336', showMark: false },
                   ]}
                   height={200}
-                  margin={{ left: 45, right: 20, top: 10, bottom: 30 }}
+                  margin={{ left: 0, right: 20, top: 10, bottom: 0 }}
                 />
               ) : (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">오늘 데이터가 없습니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>오늘 데이터가 없습니다.</Typography>
                 </Box>
               )}
             </CardContent>
@@ -170,7 +182,12 @@ export default function TempHistoryPage() {
             </TableContainer>
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, pt: 1.5, pb: 0.5 }}>
-                <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    whiteSpace: 'nowrap'
+                  }}>
                   날짜/시간으로 이동:
                 </Typography>
                 <DateTimePicker
@@ -190,7 +207,9 @@ export default function TempHistoryPage() {
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 2 }}>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     몇 페이지로 이동:
                   </Typography>
                   <TextField
@@ -201,7 +220,9 @@ export default function TempHistoryPage() {
                     onKeyDown={handleGoToPage}
                     placeholder={`1-${totalPages}`}
                     sx={{ width: 80 }}
-                    inputProps={{ min: 1, max: totalPages }}
+                    slotProps={{
+                      htmlInput: { min: 1, max: totalPages }
+                    }}
                   />
                 </Box>
                 <TablePagination

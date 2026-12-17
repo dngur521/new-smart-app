@@ -95,6 +95,7 @@ function Layout({ children }) {
               <ListItem key={item.text} disablePadding>
                 <ListItemButton
                   component={RouterLink}
+                  nativeButton={false}
                   to={item.path}
                   selected={location.pathname === item.path}
                   onClick={isMobile ? handleDrawerToggle : undefined}
@@ -118,7 +119,13 @@ function Layout({ children }) {
 
           <Box sx={{ px: 2, pt: 2 }}>
             {isLoading ? (
-              <Stack direction="row" spacing={1} alignItems="center" justifyContent="center">
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}>
                 <CircularProgress size={20} />
                 <Typography variant="caption">인증 확인 중...</Typography>
               </Stack>
@@ -126,6 +133,7 @@ function Layout({ children }) {
               <Stack spacing={1}>
                 <ListItemButton
                   component={RouterLink}
+                  nativeButton={false}
                   to="/user/profile"
                   selected={location.pathname === '/user/profile'}
                   onClick={isMobile ? handleDrawerToggle : undefined}
@@ -150,6 +158,7 @@ function Layout({ children }) {
                 variant="contained"
                 startIcon={<LoginIcon />}
                 component={RouterLink}
+                nativeButton={false}
                 to="/auth/login"
                 onClick={isMobile ? handleDrawerToggle : undefined}
               >
@@ -185,7 +194,9 @@ function Layout({ children }) {
           <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
             Smart Home Dashboard
           </Typography>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}>
             <IconButton
               color="inherit"
               onClick={(e) => setThemeMenuAnchor(e.currentTarget)}
@@ -212,7 +223,9 @@ function Layout({ children }) {
           </Stack>
 
           {!isMobile && (
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" spacing={2} sx={{
+              alignItems: "center"
+            }}>
               {isLoading ? (
                 <CircularProgress color="inherit" size={24} />
               ) : isAuthenticated ? (
@@ -233,6 +246,7 @@ function Layout({ children }) {
                 <Button
                   color="inherit"
                   component={RouterLink}
+                  nativeButton={false}
                   to="/auth/login"
                   startIcon={<LoginIcon />}
                 >

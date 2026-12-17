@@ -12,13 +12,26 @@ export default function TempCheckPage() {
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2
+        }}>
         <Typography variant="h4">실시간 온습도</Typography>
         {isFetching && <CircularProgress size={24} />}
       </Stack>
 
-      <Grid container justifyContent="center">
-        <Grid item xs={12} md={10} lg={8}>
+      <Grid container sx={{
+        justifyContent: "center"
+      }}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 10,
+            lg: 8
+          }}>
           <Card>
             <CardContent>
               {isLoading && (
@@ -29,67 +42,88 @@ export default function TempCheckPage() {
               {isError && <Alert severity="error">오류: {error.message}</Alert>}
               {data && (
                 <>
-                  <Typography variant="h6" color="text.secondary" gutterBottom align="center">
+                  <Typography variant="h6" gutterBottom align="center" sx={{
+                    color: "text.secondary"
+                  }}>
                     현재 상태
                   </Typography>
                   <Stack
                     direction={{ xs: 'column', sm: 'row' }}
                     spacing={4}
-                    justifyContent="center"
-                    alignItems="center"
-                    sx={{ my: 3 }}
-                  >
+                    sx={{
+                      justifyContent: "center",
+                      alignItems: "center",
+                      my: 3
+                    }}>
                     <Box sx={{ textAlign: 'center' }}>
                       <DeviceThermostatIcon sx={{ fontSize: 40, color: getTempColor(data.temperature) }} />
                       <Typography variant="h3" sx={{ fontWeight: 700, color: getTempColor(data.temperature) }}>
                         {data.temperature}°C
                       </Typography>
-                      <Typography variant="overline" color="text.secondary">온도</Typography>
+                      <Typography variant="overline" sx={{
+                        color: "text.secondary"
+                      }}>온도</Typography>
                     </Box>
                     <Box sx={{ textAlign: 'center' }}>
                       <WaterDropIcon sx={{ fontSize: 40, color: getHumidityColor(data.humidity) }} />
                       <Typography variant="h3" sx={{ fontWeight: 700, color: getHumidityColor(data.humidity) }}>
                         {data.humidity}%
                       </Typography>
-                      <Typography variant="overline" color="text.secondary">습도</Typography>
+                      <Typography variant="overline" sx={{
+                        color: "text.secondary"
+                      }}>습도</Typography>
                     </Box>
                   </Stack>
 
-                  <Typography variant="h6" color="text.secondary" gutterBottom align="center">
+                  <Typography variant="h6" gutterBottom align="center" sx={{
+                    color: "text.secondary"
+                  }}>
                     미세먼지
                   </Typography>
                   {dustData ? (
                     <Stack
                       direction={{ xs: 'column', sm: 'row' }}
                       spacing={4}
-                      justifyContent="center"
-                      alignItems="center"
-                      sx={{ my: 3 }}
-                    >
+                      sx={{
+                        justifyContent: "center",
+                        alignItems: "center",
+                        my: 3
+                      }}>
                       <Box sx={{ textAlign: 'center' }}>
                         <AirIcon sx={{ fontSize: 40, color: getPM1Color(dustData.data.pm1_0) }} />
                         <Typography variant="h3" sx={{ fontWeight: 700, color: getPM1Color(dustData.data.pm1_0) }}>
                           {dustData.data.pm1_0}
                         </Typography>
-                        <Typography variant="overline" color="text.secondary">PM1.0 μg/m³</Typography>
+                        <Typography variant="overline" sx={{
+                          color: "text.secondary"
+                        }}>PM1.0 μg/m³</Typography>
                       </Box>
                       <Box sx={{ textAlign: 'center' }}>
                         <AirIcon sx={{ fontSize: 40, color: getPM25Color(dustData.data.pm2_5) }} />
                         <Typography variant="h3" sx={{ fontWeight: 700, color: getPM25Color(dustData.data.pm2_5) }}>
                           {dustData.data.pm2_5}
                         </Typography>
-                        <Typography variant="overline" color="text.secondary">PM2.5 μg/m³</Typography>
+                        <Typography variant="overline" sx={{
+                          color: "text.secondary"
+                        }}>PM2.5 μg/m³</Typography>
                       </Box>
                       <Box sx={{ textAlign: 'center' }}>
                         <AirIcon sx={{ fontSize: 40, color: getPM10Color(dustData.data.pm10) }} />
                         <Typography variant="h3" sx={{ fontWeight: 700, color: getPM10Color(dustData.data.pm10) }}>
                           {dustData.data.pm10}
                         </Typography>
-                        <Typography variant="overline" color="text.secondary">PM10 μg/m³</Typography>
+                        <Typography variant="overline" sx={{
+                          color: "text.secondary"
+                        }}>PM10 μg/m³</Typography>
                       </Box>
                     </Stack>
                   ) : (
-                    <Typography align="center" color="text.secondary" sx={{ my: 3 }}>
+                    <Typography
+                      align="center"
+                      sx={{
+                        color: "text.secondary",
+                        my: 3
+                      }}>
                       측정 중
                     </Typography>
                   )}

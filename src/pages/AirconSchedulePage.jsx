@@ -40,7 +40,7 @@ import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
 import CancelIcon from '@mui/icons-material/Cancel';
 import AddAlarmIcon from '@mui/icons-material/AddAlarm';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import dayjs from 'dayjs';
 import {
   useAirconSchedules,
@@ -134,13 +134,23 @@ export default function AirconSchedulePage() {
 
       <Grid container spacing={3}>
         {/* 예약 등록 폼 */}
-        <Grid item xs={12} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 4
+          }}>
           <Card>
             <CardHeader title="새 예약" />
             <CardContent>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                 <Box>
-                  <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>동작</Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: "text.secondary",
+                      mb: 0.5,
+                      display: 'block'
+                    }}>동작</Typography>
                   <ToggleButtonGroup
                     value={action}
                     exclusive
@@ -208,7 +218,11 @@ export default function AirconSchedulePage() {
         </Grid>
 
         {/* 예약 목록 */}
-        <Grid item xs={12} md={8}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 8
+          }}>
           <Card sx={{ height: '100%' }}>
             <CardHeader title="예약 목록" />
             <CardContent sx={{ pt: 0 }}>
@@ -216,9 +230,10 @@ export default function AirconSchedulePage() {
               <Stack
                 direction={{ xs: 'column', sm: 'row' }}
                 spacing={1.5}
-                alignItems={{ sm: 'center' }}
-                sx={{ mb: 2 }}
-              >
+                sx={{
+                  alignItems: { sm: 'center' },
+                  mb: 2
+                }}>
                 <Button
                   variant="outlined"
                   color="error"
@@ -236,7 +251,9 @@ export default function AirconSchedulePage() {
 
                 <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
 
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} sx={{
+                  alignItems: "center"
+                }}>
                   <FormControl size="small" sx={{ minWidth: 90 }}>
                     <InputLabel>기간</InputLabel>
                     <Select
@@ -271,7 +288,13 @@ export default function AirconSchedulePage() {
                   <CircularProgress />
                 </Box>
               ) : !schedules?.length ? (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    py: 3,
+                    textAlign: 'center'
+                  }}>
                   등록된 예약이 없습니다.
                 </Typography>
               ) : (

@@ -80,19 +80,44 @@ export default function HomePage() {
       <Grid container spacing={3}>
 
         {/* 날짜/시간 + 날씨 */}
-        <Grid item xs={12} md={7}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 7
+          }}>
           <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <Grid container spacing={2} alignItems="center" justifyContent="center">
-                <Grid item xs={12} sm={6} sx={{ textAlign: 'center' }}>
+              <Grid
+                container
+                spacing={2}
+                sx={{
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}>
+                <Grid
+                  sx={{ textAlign: 'center' }}
+                  size={{
+                    xs: 12,
+                    sm: 6
+                  }}>
                   <Typography variant="h2" sx={{ fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
                     {now.format('HH:mm:ss')}
                   </Typography>
-                  <Typography variant="h6" color="text.secondary" sx={{ mt: 0.5 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      color: "text.secondary",
+                      mt: 0.5
+                    }}>
                     {now.locale('ko').format('YYYY년 MM월 DD일 dddd')}
                   </Typography>
                 </Grid>
-                <Grid item xs={12} sm={6} sx={{ textAlign: 'center' }}>
+                <Grid
+                  sx={{ textAlign: 'center' }}
+                  size={{
+                    xs: 12,
+                    sm: 6
+                  }}>
                   {weather ? (
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
                       {getWeatherIcon(weather.weather[0].icon)}
@@ -103,13 +128,17 @@ export default function HomePage() {
                         <Typography variant="body2" sx={{ mt: 0.3 }}>
                           {weather.weather[0].description} · {import.meta.env.VITE_WEATHER_LABEL || weather.name}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           체감 {Math.round(weather.main.feels_like)}°C · 습도 {weather.main.humidity}% · 풍속 {weather.wind.speed}m/s
                         </Typography>
                       </Box>
                     </Box>
                   ) : (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                      color: "text.secondary"
+                    }}>
                       {import.meta.env.VITE_WEATHER_API_KEY ? '날씨 불러오는 중...' : '날씨: VITE_WEATHER_API_KEY 미설정'}
                     </Typography>
                   )}
@@ -120,22 +149,42 @@ export default function HomePage() {
         </Grid>
 
         {/* 실내 환경 */}
-        <Grid item xs={12} md={5}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 5
+          }}>
           <Card>
             <CardHeader title="실내 환경" sx={{ pb: 0 }} />
             <CardContent sx={{ pt: 1 }}>
               {isAuthenticated && sensorData ? (
-                <Stack direction="row" spacing={0} alignItems="center" justifyContent="center">
+                <Stack
+                  direction="row"
+                  spacing={0}
+                  sx={{
+                    alignItems: "center",
+                    justifyContent: "center"
+                  }}>
                   {/* 온도/습도 - 세로 배치 */}
                   <Box sx={{ pr: 2.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.5 }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ minWidth: 28 }}>온도</Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "text.secondary",
+                          minWidth: 28
+                        }}>온도</Typography>
                       <Typography variant="h5" sx={{ fontWeight: 700, color: getTempColor(sensorData.temperature) }}>
                         {sensorData.temperature}°C
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ minWidth: 28 }}>습도</Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "text.secondary",
+                          minWidth: 28
+                        }}>습도</Typography>
                       <Typography variant="h5" sx={{ fontWeight: 700, color: getHumidityColor(sensorData.humidity) }}>
                         {sensorData.humidity}%
                       </Typography>
@@ -151,14 +200,23 @@ export default function HomePage() {
                           { label: 'PM10',  value: dustData.data.pm10,  colorFn: getPM10Color },
                         ].map(({ label, value, colorFn }) => (
                           <Box key={label} sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.3 }}>
-                            <Typography variant="caption" color="text.secondary" sx={{ minWidth: 36 }}>{label}</Typography>
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: "text.secondary",
+                                minWidth: 36
+                              }}>{label}</Typography>
                             <Typography variant="h6" sx={{ fontWeight: 700, color: colorFn(value) }}>{value}</Typography>
-                            <Typography variant="caption" color="text.secondary">μg</Typography>
+                            <Typography variant="caption" sx={{
+                              color: "text.secondary"
+                            }}>μg</Typography>
                           </Box>
                         ))}
                       </>
                     ) : (
-                      <Typography variant="body2" color="text.secondary">측정 중</Typography>
+                      <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                      }}>측정 중</Typography>
                     )}
                   </Box>
                 </Stack>
@@ -166,7 +224,9 @@ export default function HomePage() {
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
                   {isAuthenticated
                     ? <CircularProgress />
-                    : <Typography variant="body2" color="text.secondary">로그인 후 확인 가능합니다.</Typography>
+                    : <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>로그인 후 확인 가능합니다.</Typography>
                   }
                 </Box>
               )}
@@ -175,7 +235,11 @@ export default function HomePage() {
         </Grid>
 
         {/* 에어컨 상태 + 빠른 제어 */}
-        <Grid item xs={12} md={2}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 2
+          }}>
           <Card sx={{ height: '100%' }}>
             <CardHeader
               title="에어컨"
@@ -185,12 +249,16 @@ export default function HomePage() {
               {isAuthenticated ? (
                 <Stack spacing={2}>
                   <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
-                    <Typography variant="caption" color="text.secondary">마지막 제어</Typography>
+                    <Typography variant="caption" sx={{
+                      color: "text.secondary"
+                    }}>마지막 제어</Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500 }}>
                       {lastAirRecord ? getCommandDescription(lastAirRecord.command) : '기록 없음'}
                     </Typography>
                     {lastAirRecord && (
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                      }}>
                         {dayjs(lastAirRecord.timestamp).format('MM/DD HH:mm')}
                       </Typography>
                     )}
@@ -212,7 +280,9 @@ export default function HomePage() {
                 </Stack>
               ) : (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">로그인 후 제어 가능합니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>로그인 후 제어 가능합니다.</Typography>
                 </Box>
               )}
             </CardContent>
@@ -220,13 +290,20 @@ export default function HomePage() {
         </Grid>
 
         {/* 온도·습도 추이 */}
-        <Grid item xs={12} md={5} sx={{ display: 'flex' }}>
+        <Grid
+          sx={{ display: 'flex' }}
+          size={{
+            xs: 12,
+            md: 5
+          }}>
           <Card sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
             <CardHeader title={`온도·습도 추이 (${now.format('MM/DD')})`} sx={{ pb: 0 }} />
             <CardContent sx={{ pt: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               {!isAuthenticated ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">로그인 후 확인 가능합니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>로그인 후 확인 가능합니다.</Typography>
                 </Box>
               ) : chartData.length > 1 ? (
                 <LineChart
@@ -240,11 +317,13 @@ export default function HomePage() {
                     { data: chartData.map(r => r.humidity), label: '습도 (%)', color: '#29b6f6', showMark: false },
                   ]}
                   height={180}
-                  margin={{ left: 45, right: 20, top: 10, bottom: 30 }}
+                  margin={{ left: 0, right: 20, top: 10, bottom: 0 }}
                 />
               ) : (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">오늘 데이터가 없습니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>오늘 데이터가 없습니다.</Typography>
                 </Box>
               )}
             </CardContent>
@@ -252,13 +331,20 @@ export default function HomePage() {
         </Grid>
 
         {/* 미세먼지 추이 */}
-        <Grid item xs={12} md={5} sx={{ display: 'flex' }}>
+        <Grid
+          sx={{ display: 'flex' }}
+          size={{
+            xs: 12,
+            md: 5
+          }}>
           <Card sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
             <CardHeader title={`미세먼지 추이 (${now.format('MM/DD')})`} sx={{ pb: 0 }} />
             <CardContent sx={{ pt: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               {!isAuthenticated ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">로그인 후 확인 가능합니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>로그인 후 확인 가능합니다.</Typography>
                 </Box>
               ) : dustChartData.length > 1 ? (
                 <LineChart
@@ -272,11 +358,13 @@ export default function HomePage() {
                     { data: dustChartData.map(r => r.pm10), label: 'PM10', color: '#f44336', showMark: false },
                   ]}
                   height={180}
-                  margin={{ left: 45, right: 20, top: 10, bottom: 30 }}
+                  margin={{ left: 0, right: 20, top: 10, bottom: 0 }}
                 />
               ) : (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-                  <Typography variant="body2" color="text.secondary">오늘 데이터가 없습니다.</Typography>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>오늘 데이터가 없습니다.</Typography>
                 </Box>
               )}
             </CardContent>

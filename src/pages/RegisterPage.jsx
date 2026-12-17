@@ -38,7 +38,9 @@ export default function RegisterPage() {
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh' }}>
       <Paper elevation={3} sx={{ p: 4, maxWidth: 400, width: '100%' }}>
-        <Stack spacing={2} alignItems="center">
+        <Stack spacing={2} sx={{
+          alignItems: "center"
+        }}>
           <PersonAddIcon sx={{ fontSize: 40, color: 'secondary.main' }} />
           <Typography variant="h4" component="h1" gutterBottom>
             회원가입

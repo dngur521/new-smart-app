@@ -40,7 +40,9 @@ export default function LoginPage() {
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh' }}>
       <Paper elevation={3} sx={{ p: 4, maxWidth: 400, width: '100%' }}>
-        <Stack spacing={2} alignItems="center">
+        <Stack spacing={2} sx={{
+          alignItems: "center"
+        }}>
           <LockOpenIcon sx={{ fontSize: 40, color: 'primary.main' }} />
           <Typography variant="h4" component="h1" gutterBottom>
             로그인

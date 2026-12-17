@@ -83,12 +83,12 @@ export default function AirControlPage() {
       </Box>
       <Grid container spacing={3}>
         {/* 마지막 에어컨 제어 기록 */}
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Card>
             <CardHeader
               title="마지막 에어컨 제어 기록"
               action={
-                <Button component={Link} to="/aircon/history" size="small" endIcon={<HistoryIcon />}>
+                <Button component={Link} nativeButton={false} to="/aircon/history" size="small" endIcon={<HistoryIcon />}>
                   전체 보기
                 </Button>
               }
@@ -105,13 +105,25 @@ export default function AirControlPage() {
                     {getCommandDescription(recentHistory.data[0].command)}
                   </Typography>
                   <Chip label={recentHistory.data[0].response || 'N/A'} size="small" sx={{ flexShrink: 0 }} />
-                  <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: "text.secondary",
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0
+                    }}>
                     {dayjs(recentHistory.data[0].timestamp).format('MM/DD HH:mm')}
                   </Typography>
                 </Box>
               )}
               {!isHistoryLoading && !recentHistory?.data?.length && (
-                <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    py: 2,
+                    textAlign: 'center'
+                  }}>
                   기록 없음
                 </Typography>
               )}
@@ -120,7 +132,11 @@ export default function AirControlPage() {
         </Grid>
 
         {/* 단축 명령어 */}
-        <Grid item xs={12} md={5}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 5
+          }}>
           <Card sx={{ height: '100%' }}>
             <CardHeader title="단축 명령어" />
             <CardContent sx={{ pt: 1 }}>
@@ -166,7 +182,11 @@ export default function AirControlPage() {
         </Grid>
 
         {/* 상세 제어 */}
-        <Grid item xs={12} md={7}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 7
+          }}>
           <Card sx={{ height: '100%' }}>
             <CardHeader title="상세 제어" />
             <CardContent>
@@ -204,7 +224,7 @@ export default function AirControlPage() {
         </Grid>
 
         {isError && (
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Alert severity="error">오류: {error.message}</Alert>
           </Grid>
         )}

@@ -93,8 +93,12 @@ export default function ChatBot() {
             {messages.length === 0 && (
               <Box sx={{ textAlign: 'center', mt: 4 }}>
                 <SmartToyIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-                <Typography variant="body2" color="text.secondary">무엇을 도와드릴까요?</Typography>
-                <Typography variant="caption" color="text.disabled">에어컨 제어, 온도 조회 등</Typography>
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>무엇을 도와드릴까요?</Typography>
+                <Typography variant="caption" sx={{
+                  color: "text.disabled"
+                }}>에어컨 제어, 온도 조회 등</Typography>
               </Box>
             )}
             {messages.map((msg, idx) => (

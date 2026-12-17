@@ -98,7 +98,12 @@ export default function AirHistoryPage() {
             </TableContainer>
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, pt: 1.5, pb: 0.5 }}>
-                <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    whiteSpace: 'nowrap'
+                  }}>
                   날짜/시간으로 이동:
                 </Typography>
                 <DateTimePicker
@@ -118,7 +123,9 @@ export default function AirHistoryPage() {
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 2 }}>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     몇 페이지로 이동:
                   </Typography>
                   <TextField
@@ -129,7 +136,9 @@ export default function AirHistoryPage() {
                     onKeyDown={handleGoToPage}
                     placeholder={`1-${totalPages}`}
                     sx={{ width: 80 }}
-                    inputProps={{ min: 1, max: totalPages }}
+                    slotProps={{
+                      htmlInput: { min: 1, max: totalPages }
+                    }}
                   />
                 </Box>
                 <TablePagination

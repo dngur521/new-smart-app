@@ -166,8 +166,15 @@ export default function CctvPage() {
     <Box>
       <Typography variant="h4" gutterBottom>CCTV 실시간 스트리밍</Typography>
 
-      <Grid container justifyContent="center">
-        <Grid item xs={12} md={10} lg={8}>
+      <Grid container sx={{
+        justifyContent: "center"
+      }}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 10,
+            lg: 8
+          }}>
           <Paper sx={{ p: 1, overflow: 'hidden', position: 'relative' }}>
             {isRestarting && (
               <Box sx={{
@@ -210,7 +217,9 @@ export default function CctvPage() {
                     </IconButton>
                   </span>
                 </Tooltip>
-                <Typography variant="body2" color="text.secondary">S20 플래시</Typography>
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>S20 플래시</Typography>
               </Box>
 
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -229,7 +238,9 @@ export default function CctvPage() {
                     </IconButton>
                   </span>
                 </Tooltip>
-                <Typography variant="body2" color="text.secondary">C270 오디오</Typography>
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>C270 오디오</Typography>
               </Box>
             </Box>
 
