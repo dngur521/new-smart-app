@@ -2,7 +2,7 @@
 
 ## 프로젝트 개요
 
-- **프론트**: React 18 + Vite, MUI v5, TanStack Query v5, React Router v6
+- **프론트**: React 19 + Vite 8, MUI v9(Grid는 `size` prop, system props 대신 `sx`), MUI X v9(charts, date-pickers), TanStack Query v5, React Router v7
 - **백엔드**: Flask `app.py`(5000) + `chatbot.py`(5001) + `audio_webrtc.py`(8083), 라즈베리파이 5, pm2 운영
 - **통신**: Axios (`withCredentials: true`), `/api` 프록시 경유
 
