@@ -12,7 +12,7 @@ import {
   Link as MuiLink,
 } from '@mui/material';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
-import { useLogin, useLogout } from '../hooks/useApi';
+import { useLogin } from '../hooks/useApi';
 import { useAuth } from '../hooks/useAuth';
 
 export default function LoginPage() {
